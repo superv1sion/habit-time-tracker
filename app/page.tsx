@@ -441,7 +441,7 @@ export default function Home() {
                                         </div>
                                     </div>
                                     <p className="text-gray-600 dark:text-gray-400 mb-6">
-                                        You've been running this for <span className="font-semibold text-gray-900 dark:text-white">{formatDuration(habit.createdAt)}</span>, are you sure?
+                                        You&apos;ve been running this for <span className="font-semibold text-gray-900 dark:text-white">{formatDuration(habit.createdAt)}</span>, are you sure?
                                     </p>
                                 </>
                             )
