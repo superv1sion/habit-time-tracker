@@ -13,11 +13,16 @@ interface Habit {
         oneWeek: boolean
         oneMonth: boolean
     }
+    archived: boolean
+    archivedAt?: number
 }
 
 export default function Home() {
     const [habits, setHabits] = useState<Habit[]>([])
     const [newHabitName, setNewHabitName] = useState('')
+    const [showArchiveModal, setShowArchiveModal] = useState(false)
+    const [habitToArchive, setHabitToArchive] = useState<string | null>(null)
+    const [showArchivedHabits, setShowArchivedHabits] = useState(false)
     const [showDeleteModal, setShowDeleteModal] = useState(false)
     const [habitToDelete, setHabitToDelete] = useState<string | null>(null)
     const [currentTime, setCurrentTime] = useState(Date.now())
@@ -123,7 +128,8 @@ export default function Home() {
                     oneDay: false,
                     oneWeek: false,
                     oneMonth: false
-                }
+                },
+                archived: false
             }
             setHabits([...habits, newHabit])
             setNewHabitName('')
@@ -133,6 +139,27 @@ export default function Home() {
     const handleKeyPress = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter') {
             addHabit()
+        }
+    }
+
+    const openArchiveModal = (habitId: string) => {
+        setHabitToArchive(habitId)
+        setShowArchiveModal(true)
+    }
+
+    const closeArchiveModal = () => {
+        setShowArchiveModal(false)
+        setHabitToArchive(null)
+    }
+
+    const confirmArchive = () => {
+        if (habitToArchive) {
+            setHabits(habits.map(habit =>
+                habit.id === habitToArchive
+                    ? { ...habit, archived: true, archivedAt: Date.now() }
+                    : habit
+            ))
+            closeArchiveModal()
         }
     }
 
@@ -153,8 +180,8 @@ export default function Home() {
         }
     }
 
-    const formatDuration = (createdAt: number) => {
-        const diff = currentTime - createdAt
+    const formatDuration = (createdAt: number, endTime?: number) => {
+        const diff = (endTime || currentTime) - createdAt
 
         const years = Math.floor(diff / (1000 * 60 * 60 * 24 * 365))
         const months = Math.floor((diff % (1000 * 60 * 60 * 24 * 365)) / (1000 * 60 * 60 * 24 * 30))
@@ -192,7 +219,7 @@ export default function Home() {
                     background: 'bg-green-100 dark:bg-green-900',
                     text: 'text-green-900 dark:text-green-100',
                     timeText: 'text-green-700 dark:text-green-300',
-                    deleteButton: 'text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/20',
+                    deleteButton: 'text-black hover:text-gray-800 hover:bg-gray-100 dark:text-white dark:hover:text-gray-200 dark:hover:bg-gray-700/50',
                     starColor: 'text-yellow-500 dark:text-yellow-400'
                 }
             case 'yellow':
@@ -200,7 +227,7 @@ export default function Home() {
                     background: 'bg-yellow-100 dark:bg-yellow-900',
                     text: 'text-yellow-900 dark:text-yellow-100',
                     timeText: 'text-yellow-700 dark:text-yellow-300',
-                    deleteButton: 'text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/20',
+                    deleteButton: 'text-black hover:text-gray-800 hover:bg-gray-100 dark:text-white dark:hover:text-gray-200 dark:hover:bg-gray-700/50',
                     starColor: 'text-yellow-600 dark:text-yellow-500'
                 }
             case 'red':
@@ -208,7 +235,7 @@ export default function Home() {
                     background: 'bg-red-100 dark:bg-red-900',
                     text: 'text-red-900 dark:text-red-100',
                     timeText: 'text-red-700 dark:text-red-300',
-                    deleteButton: 'text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900/20',
+                    deleteButton: 'text-black hover:text-gray-800 hover:bg-gray-100 dark:text-white dark:hover:text-gray-200 dark:hover:bg-gray-700/50',
                     starColor: 'text-yellow-500 dark:text-yellow-400'
                 }
             case 'black':
@@ -216,7 +243,7 @@ export default function Home() {
                     background: 'bg-gray-800 dark:bg-gray-900',
                     text: 'text-gray-100 dark:text-gray-200',
                     timeText: 'text-gray-300 dark:text-gray-400',
-                    deleteButton: 'text-red-400 hover:text-red-300 hover:bg-red-900/20',
+                    deleteButton: 'text-white hover:text-gray-200 hover:bg-gray-700/50',
                     starColor: 'text-yellow-400 dark:text-yellow-300'
                 }
             default:
@@ -224,7 +251,7 @@ export default function Home() {
                     background: 'bg-gray-50 dark:bg-gray-700',
                     text: 'text-gray-900 dark:text-white',
                     timeText: 'text-blue-300 dark:text-blue-200',
-                    deleteButton: 'text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20',
+                    deleteButton: 'text-black hover:text-gray-800 hover:bg-gray-100 dark:text-white dark:hover:text-gray-200 dark:hover:bg-gray-700/50',
                     starColor: 'text-yellow-500 dark:text-yellow-400'
                 }
         }
@@ -340,14 +367,14 @@ export default function Home() {
                     </div>
                 </div>
 
-                {/* Habits List */}
+                {/* Active Habits List */}
                 <div className="space-y-4">
-                    {habits.length === 0 ? (
+                    {habits.filter(habit => !habit.archived).length === 0 ? (
                         <p className="text-gray-500 dark:text-gray-400 text-center py-8">
-                            No habits yet. Add your first habit above!
+                            No active habits yet. Add your first habit above!
                         </p>
                     ) : (
-                        habits.map((habit) => {
+                        habits.filter(habit => !habit.archived).sort((a, b) => b.createdAt - a.createdAt).map((habit) => {
                             const colorScheme = getColorScheme(habit.color)
                             return (
                                 <div
@@ -379,22 +406,17 @@ export default function Home() {
                                         </p>
                                     </div>
                                     <button
-                                        onClick={() => openDeleteModal(habit.id)}
+                                        onClick={() => openArchiveModal(habit.id)}
                                         className={`ml-4 p-2 ${colorScheme.deleteButton} rounded-lg transition-colors duration-200`}
-                                        title="Delete habit"
+                                        title="Stop habit"
                                     >
                                         <svg
                                             className="w-5 h-5"
-                                            fill="none"
-                                            stroke="currentColor"
+                                            fill="currentColor"
                                             viewBox="0 0 24 24"
                                         >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={2}
-                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                                            />
+                                            <rect x="6" y="4" width="4" height="16" rx="1" />
+                                            <rect x="14" y="4" width="4" height="16" rx="1" />
                                         </svg>
                                     </button>
                                 </div>
@@ -402,7 +424,152 @@ export default function Home() {
                         })
                     )}
                 </div>
+
+                {/* Archived Habits Section */}
+                {habits.filter(habit => habit.archived).length > 0 && (
+                    <div className="mt-8">
+                        <button
+                            onClick={() => setShowArchivedHabits(!showArchivedHabits)}
+                            className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors duration-200 mb-4"
+                        >
+                            <svg
+                                className={`w-4 h-4 transition-transform duration-200 ${showArchivedHabits ? 'rotate-90' : ''}`}
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M9 5l7 7-7 7"
+                                />
+                            </svg>
+                            <span className="font-medium">
+                                Archived Habits ({habits.filter(habit => habit.archived).length})
+                            </span>
+                        </button>
+
+                        {showArchivedHabits && (
+                            <div className="space-y-4">
+                                {habits.filter(habit => habit.archived).map((habit) => {
+                                    const colorScheme = getColorScheme(habit.color)
+                                    return (
+                                        <div
+                                            key={habit.id}
+                                            className={`${colorScheme.background} rounded-lg p-4 flex items-center justify-between opacity-75`}
+                                        >
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <h3 className={`font-semibold ${colorScheme.text}`}>
+                                                        {habit.name}
+                                                    </h3>
+                                                    <div className="flex gap-1">
+                                                        <StarIcon
+                                                            filled={habit.achievements.oneDay}
+                                                            className={`w-4 h-4 ${colorScheme.starColor}`}
+                                                        />
+                                                        <StarIcon
+                                                            filled={habit.achievements.oneWeek}
+                                                            className={`w-4 h-4 ${colorScheme.starColor}`}
+                                                        />
+                                                        <StarIcon
+                                                            filled={habit.achievements.oneMonth}
+                                                            className={`w-4 h-4 ${colorScheme.starColor}`}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <p className={`text-sm ${colorScheme.timeText}`}>
+                                                    Ran for: {habit.archivedAt ? formatDuration(habit.createdAt, habit.archivedAt) : formatDuration(habit.createdAt)}
+                                                </p>
+                                            </div>
+                                            <button
+                                                onClick={() => openDeleteModal(habit.id)}
+                                                className={`ml-4 p-2 ${colorScheme.deleteButton} rounded-lg transition-colors duration-200`}
+                                                title="Delete permanently"
+                                            >
+                                                <svg
+                                                    className="w-5 h-5"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <path
+                                                        strokeLinecap="round"
+                                                        strokeLinejoin="round"
+                                                        strokeWidth={2}
+                                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                                    />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    )
+                                })}
+                            </div>
+                        )}
+                    </div>
+                )}
             </div>
+
+            {/* Archive Confirmation Modal */}
+            {showArchiveModal && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 animate-in fade-in duration-200">
+                    <div className="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-sm w-full animate-in zoom-in-95 duration-200">
+                        {(() => {
+                            const habit = habits.find(h => h.id === habitToArchive)
+                            if (!habit) return null
+
+                            const colorScheme = getColorScheme(habit.color)
+                            const achievedStars = [
+                                habit.achievements.oneDay,
+                                habit.achievements.oneWeek,
+                                habit.achievements.oneMonth
+                            ].filter(Boolean).length
+
+                            return (
+                                <>
+                                    <div className="flex items-center gap-2 mb-4">
+                                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                                            {habit.name}
+                                        </h3>
+                                        <div className="flex gap-1">
+                                            <StarIcon
+                                                filled={habit.achievements.oneDay}
+                                                className={`w-5 h-5 ${colorScheme.starColor}`}
+                                            />
+                                            <StarIcon
+                                                filled={habit.achievements.oneWeek}
+                                                className={`w-5 h-5 ${colorScheme.starColor}`}
+                                            />
+                                            <StarIcon
+                                                filled={habit.achievements.oneMonth}
+                                                className={`w-5 h-5 ${colorScheme.starColor}`}
+                                            />
+                                        </div>
+                                    </div>
+                                    <p className="text-gray-600 dark:text-gray-400 mb-6">
+                                        You&apos;ve been running this for <span className="font-semibold text-gray-900 dark:text-white">{formatDuration(habit.createdAt)}</span>. Stop tracking this habit?
+                                    </p>
+                                </>
+                            )
+                        })()}
+                        <div className="flex gap-3">
+                            <button
+                                onClick={closeArchiveModal}
+                                className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors duration-200"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmArchive}
+                                className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-colors duration-200"
+                            >
+                                Stop
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Delete Confirmation Modal */}
             {showDeleteModal && (
@@ -441,7 +608,7 @@ export default function Home() {
                                         </div>
                                     </div>
                                     <p className="text-gray-600 dark:text-gray-400 mb-6">
-                                        You&apos;ve been running this for <span className="font-semibold text-gray-900 dark:text-white">{formatDuration(habit.createdAt)}</span>, are you sure?
+                                        This habit ran for <span className="font-semibold text-gray-900 dark:text-white">{habit.archivedAt ? formatDuration(habit.createdAt, habit.archivedAt) : formatDuration(habit.createdAt)}</span> and has been archived. Are you sure you want to delete it permanently?
                                     </p>
                                 </>
                             )
