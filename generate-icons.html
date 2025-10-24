@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Icon Generator</title>
+</head>
+
+<body>
+    <canvas id="canvas192" width="192" height="192" style="border: 1px solid #ccc;"></canvas>
+    <canvas id="canvas512" width="512" height="512" style="border: 1px solid #ccc;"></canvas>
+
+    <script>
+        // Generate 192x192 icon
+        const canvas192 = document.getElementById('canvas192');
+        const ctx192 = canvas192.getContext('2d');
+
+        // Background
+        ctx192.fillStyle = '#fbbf24'; // Yellow background
+        ctx192.fillRect(0, 0, 192, 192);
+
+        // Clock icon
+        ctx192.fillStyle = '#000000'; // Black clock face
+        ctx192.beginPath();
+        ctx192.arc(96, 96, 80, 0, 2 * Math.PI);
+        ctx192.fill();
+
+        // Clock face
+        ctx192.fillStyle = '#fbbf24'; // Yellow inner circle
+        ctx192.beginPath();
+        ctx192.arc(96, 96, 70, 0, 2 * Math.PI);
+        ctx192.fill();
+
+        // Clock hands
+        ctx192.strokeStyle = '#000000';
+        ctx192.lineWidth = 6;
+        ctx192.lineCap = 'round';
+
+        // Hour hand (pointing to 3)
+        ctx192.beginPath();
+        ctx192.moveTo(96, 96);
+        ctx192.lineTo(130, 96);
+        ctx192.stroke();
+
+        // Minute hand (pointing to 12)
+        ctx192.beginPath();
+        ctx192.moveTo(96, 96);
+        ctx192.lineTo(96, 60);
+        ctx192.stroke();
+
+        // Center dot
+        ctx192.fillStyle = '#000000';
+        ctx192.beginPath();
+        ctx192.arc(96, 96, 8, 0, 2 * Math.PI);
+        ctx192.fill();
+
+        // Download 192x192
+        const link192 = document.createElement('a');
+        link192.download = 'icon-192x192.png';
+        link192.href = canvas192.toDataURL();
+        link192.textContent = 'Download 192x192';
+        document.body.appendChild(link192);
+
+        // Generate 512x512 icon
+        const canvas512 = document.getElementById('canvas512');
+        const ctx512 = canvas512.getContext('2d');
+
+        // Background
+        ctx512.fillStyle = '#fbbf24'; // Yellow background
+        ctx512.fillRect(0, 0, 512, 512);
+
+        // Clock icon
+        ctx512.fillStyle = '#000000'; // Black clock face
+        ctx512.beginPath();
+        ctx512.arc(256, 256, 200, 0, 2 * Math.PI);
+        ctx512.fill();
+
+        // Clock face
+        ctx512.fillStyle = '#fbbf24'; // Yellow inner circle
+        ctx512.beginPath();
+        ctx512.arc(256, 256, 180, 0, 2 * Math.PI);
+        ctx512.fill();
+
+        // Clock hands
+        ctx512.strokeStyle = '#000000';
+        ctx512.lineWidth = 16;
+        ctx512.lineCap = 'round';
+
+        // Hour hand (pointing to 3)
+        ctx512.beginPath();
+        ctx512.moveTo(256, 256);
+        ctx512.lineTo(340, 256);
+        ctx512.stroke();
+
+        // Minute hand (pointing to 12)
+        ctx512.beginPath();
+        ctx512.moveTo(256, 256);
+        ctx512.lineTo(256, 160);
+        ctx512.stroke();
+
+        // Center dot
+        ctx512.fillStyle = '#000000';
+        ctx512.beginPath();
+        ctx512.arc(256, 256, 20, 0, 2 * Math.PI);
+        ctx512.fill();
+
+        // Download 512x512
+        const link512 = document.createElement('a');
+        link512.download = 'icon-512x512.png';
+        link512.href = canvas512.toDataURL();
+        link512.textContent = 'Download 512x512';
+        document.body.appendChild(link512);
+    </script>
+</body>
+
+</html>
